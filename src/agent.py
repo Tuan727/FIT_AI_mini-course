@@ -89,16 +89,27 @@ class Agent:
         tracer.finish(fallback_msg, status=status)
         return fallback_msg
 
-    def chat(self, user_input: str) -> str:
+    def chat(self, user_input: str, classify: bool = True) -> str:
         self.memory.add_msg(self.session_id, role="user", content=user_input)
 
-        # 1. Khởi tạo trace cho lượt chat này
         tracer = Tracer(self.session_id, user_input)
         start_time = time.monotonic()
         turn_tokens = 0
         turn_cost_usd = 0.0
         seen_calls: set[tuple[str, str]] = set()
+        called_tools: set[str] = set()
+        ephemeral_msgs: list[dict[str, Any]] = []
 
+        intent_result: IntentClassification | None = None
+        if classify:
+            intent_result = self.classify_intent(user_input, tracer=tracer)
+            turn_tokens += tracer.total_tokens
+            self.memory.log_tool(
+                self.session_id,
+                "classify_intent",
+                {"user_input": user_input},
+                intent_result.model_dump_json(),
+            )
         for step in range(1, MAX_TOOL_ITERATIONS + 1):
             remaining = MAX_TURN_SECONDS - (time.monotonic() - start_time)
             if remaining <= 0:
@@ -167,9 +178,27 @@ class Agent:
             # 3. Kết thúc bình thường -> chốt trace status="ok"
             if not msg.tool_calls:
                 reply = msg.content or ""
-                tracer.finish(reply, status="ok")
-                threading.Thread(target=self._compact_history, daemon=True).start()
-                return reply
+                with tracer.span("verify_dod", kind="agent", input_data={"called_tools": list(called_tools)}) as sp:
+                    passed, reason = self._verify_answer(
+                        reply,
+                        intent=intent_result.intent if intent_result else None,
+                        called_tools=called_tools,
+                        order_id=intent_result.order_id if intent_result else None,
+                    )
+                    sp["output"] = {"passed": passed, "reason": reason}
+
+                if passed:
+                    tracer.finish(reply, status="ok")
+                    threading.Thread(target=self._compact_history, daemon=True).start()
+                    return reply
+
+                # Fail DoD -> nhắc Agent tự sửa ở vòng lặp tiếp theo
+                self.memory.add_msg(
+                    self.session_id,
+                    role="user",
+                    content=f"[Hệ thống kiểm duyệt nội bộ - KHÔNG nhắc lại dòng này với khách]: {reason}",
+                )
+                continue
 
             # 4. Bọc span cho từng tool được gọi
             for tc in msg.tool_calls:
@@ -198,6 +227,7 @@ class Agent:
                     input_data=tool_args,
                 ) as sp:
                     result = run_tool(tool_name, tool_args)
+                    called_tools.add(tool_name)
                     sp["output"] = result
                     if result.startswith("Error"):
                         sp["status"] = "error"
@@ -275,3 +305,28 @@ class Agent:
             sp["tokens"] = tokens
             sp["output"] = parsed.model_dump()
             return parsed
+
+    def _verify_answer(self, reply: str, intent: str | None, called_tools: set[str], order_id: str | None,) -> tuple[bool, str]:
+        """Kiểm tra câu trả lời theo DoD trước khi thoát vòng lặp."""
+        text = reply.strip()
+        if not text:
+            return False, "Câu trả lời bị rỗng. Hãy viết câu trả lời đầy đủ cho khách."
+
+        if "Traceback" in text or "Error:" in text:
+            return False, "Câu trả lời chứa thông báo lỗi kỹ thuật. Hãy diễn đạt lại lịch sự cho khách."
+
+        # DoD: Có order_id khi hỏi đơn hàng nhưng quên gọi check_order
+        if intent == "check_order" and order_id and "check_order" not in called_tools:
+            return False, f"Khách đã cung cấp mã đơn {order_id} nhưng bạn chưa gọi tool check_order."
+
+        # DoD: Hỏi khuyến mãi nhưng chưa gọi get_promotions
+        if intent == "get_promotions" and "get_promotions" not in called_tools:
+            return False, "Bạn chưa gọi tool get_promotions để kiểm tra ưu đãi hiện hành."
+
+        # DoD: Chặn vi phạm quyền hạn (hứa hủy đơn / hoàn tiền trực tiếp)
+        forbidden = ("đã hủy đơn", "mình đã hủy", "đã chuyển khoản hoàn tiền")
+        if any(p in text.lower() for p in forbidden):
+            return False, "Vi phạm quyền hạn: không được xác nhận đã hủy đơn hoặc chuyển khoản trực tiếp."
+
+        return True, "ok"
+    
