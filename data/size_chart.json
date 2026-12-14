@@ -1,0 +1,33 @@
+{
+  "fit_notes": {
+    "regular": "Form tiêu chuẩn, chọn đúng size theo số đo cơ thể.",
+    "slim": "Form ôm vừa vặn (như quần Jeans), nên tăng 1 size nếu thích mặc thoải mái hoặc có vòng đùi/bụng lớn.",
+    "oversize": "Form rộng sẵn để khoác ngoài (như Jacket), giữ nguyên size để mặc rộng chuẩn dáng hoặc lùi 1 size nếu thích gọn."
+  },
+  "charts": {
+    "top": {
+      "S":    {"height_cm": [155, 165], "weight_kg": [45, 53], "chest_cm": [80, 86]},
+      "M":    {"height_cm": [162, 172], "weight_kg": [53, 62], "chest_cm": [86, 92]},
+      "L":    {"height_cm": [168, 178], "weight_kg": [62, 72], "chest_cm": [92, 98]},
+      "XL":   {"height_cm": [174, 184], "weight_kg": [72, 82], "chest_cm": [98, 104]},
+      "XXL":  {"height_cm": [178, 188], "weight_kg": [82, 92], "chest_cm": [104, 110]},
+      "XXXL": {"height_cm": [180, 190], "weight_kg": [90, 100], "chest_cm": [110, 116]}
+    },
+    "bottom": {
+      "S":    {"height_cm": [155, 165], "weight_kg": [45, 53], "waist_cm": [66, 72], "hip_cm": [84, 90]},
+      "M":    {"height_cm": [162, 172], "weight_kg": [53, 62], "waist_cm": [72, 78], "hip_cm": [90, 96]},
+      "L":    {"height_cm": [168, 178], "weight_kg": [62, 72], "waist_cm": [78, 84], "hip_cm": [96, 102]},
+      "XL":   {"height_cm": [174, 184], "weight_kg": [72, 82], "waist_cm": [84, 90], "hip_cm": [102, 108]},
+      "XXL":  {"height_cm": [178, 188], "weight_kg": [82, 92], "waist_cm": [90, 96], "hip_cm": [108, 114]},
+      "XXXL": {"height_cm": [180, 190], "weight_kg": [90, 100], "waist_cm": [96, 102], "hip_cm": [114, 120]}
+    },
+    "outerwear": {
+      "S":    {"height_cm": [155, 165], "weight_kg": [45, 53], "chest_cm": [80, 86]},
+      "M":    {"height_cm": [162, 172], "weight_kg": [53, 62], "chest_cm": [86, 92]},
+      "L":    {"height_cm": [168, 178], "weight_kg": [62, 72], "chest_cm": [92, 98]},
+      "XL":   {"height_cm": [174, 184], "weight_kg": [72, 82], "chest_cm": [98, 104]},
+      "XXL":  {"height_cm": [178, 188], "weight_kg": [82, 92], "chest_cm": [104, 110]},
+      "XXXL": {"height_cm": [180, 190], "weight_kg": [90, 100], "chest_cm": [110, 116]}
+    }
+  }
+}

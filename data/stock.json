@@ -1,55 +1,262 @@
-[    
-    {
-        "id": "ts1",
-        "name": "T-shirt",
-        "price": 150000,
-        "variant": ["White", "Black", "Blue"],
-        "size": ["S", "M", "L", "XL", "XXL", "XXXL"],
-        "stock": [[2, 3, 3], [1, 2, 3], [0, 1, 2], [0, 0, 1], [0, 0, 0], [0, 4, 0]]
-    },
-
-    {
-        "id": "sh1",
-        "name": "Shirt",
-        "price": 200000,
-        "variant": ["White", "Black", "Blue"],
-        "size": ["S", "M", "L", "XL", "XXL", "XXXL"],
-        "stock": [[2, 1, 2], [1, 2, 1], [3, 1, 2], [0, 0, 1], [0, 1, 0], [0, 2, 0]]
-    },
-
-    {
-        "id": "sk1",
-        "name": "Skirt",
-        "price": 220000,
-        "variant": ["White", "Black", "White-pattern"],
-        "size": ["S", "M", "L", "XL", "XXL", "XXXL"],
-        "stock": [[0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 2, 1], [0, 1, 0], [0, 1, 1]]
-    },
-
-    {
-        "id": "je1",
-        "name": "Jeans",
-        "price": 250000,
-        "variant": ["Blue", "Black", "Grey"],
-        "size": ["S", "M", "L", "XL", "XXL", "XXXL"],
-        "stock": [[1, 2, 1], [2, 1, 2], [3, 2, 1], [0, 0, 1], [0, 1, 0], [0, 2, 0]]
-    },
-
-    {
-        "id": "ss1",
-        "name": "Shorts",
-        "price": 200000,
-        "variant": ["Blue", "Black", "Grey"],
-        "size": ["S", "M", "L", "XL", "XXL", "XXXL"],
-        "stock": [[1, 2, 1], [2, 1, 2], [0, 2, 2], [0, 0, 1], [0, 1, 1], [0, 0, 0]]
-    },
-
-    {
-        "id": "ja1",
-        "name": "Jacket",
-        "price": 300000,
-        "variant": ["Black", "Brown", "Grey"],
-        "size": ["S", "M", "L", "XL", "XXL", "XXXL"],
-        "stock": [[3, 2, 1], [2, 2, 2], [3, 1, 1], [0, 0, 1], [0, 1, 0], [0, 0, 1]]
+[
+  {
+    "id": "ts1",
+    "name": "T-shirt",
+    "aliases": ["áo thun", "áo phông", "áo thun cơ bản", "tshirt", "t-shirt"],
+    "category": "top",
+    "fit": "regular",
+    "price_vnd": 150000,
+    "stock": {
+      "White": {"S": 2, "M": 1, "L": 0, "XL": 0, "XXL": 0, "XXXL": 0},
+      "Black": {"S": 3, "M": 2, "L": 1, "XL": 0, "XXL": 0, "XXXL": 4},
+      "Blue":  {"S": 3, "M": 3, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0}
     }
+  },
+  {
+    "id": "ts2",
+    "name": "Heavyweight T-shirt",
+    "aliases": ["áo thun vải dày", "áo phông dày", "áo thun boxy", "heavyweight t-shirt"],
+    "category": "top",
+    "fit": "oversize",
+    "price_vnd": 220000,
+    "stock": {
+      "Black": {"S": 3, "M": 4, "L": 5, "XL": 3, "XXL": 2, "XXXL": 1},
+      "Cream": {"S": 2, "M": 3, "L": 4, "XL": 2, "XXL": 1, "XXXL": 0},
+      "Olive": {"S": 1, "M": 2, "L": 3, "XL": 2, "XXL": 0, "XXXL": 0}
+    }
+  },
+  {
+    "id": "sh1",
+    "name": "Shirt",
+    "aliases": ["áo sơ mi", "sơ mi", "shirt"],
+    "category": "top",
+    "fit": "regular",
+    "price_vnd": 200000,
+    "stock": {
+      "White": {"S": 2, "M": 1, "L": 3, "XL": 0, "XXL": 0, "XXXL": 0},
+      "Black": {"S": 1, "M": 2, "L": 1, "XL": 0, "XXL": 1, "XXXL": 2},
+      "Blue":  {"S": 2, "M": 1, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0}
+    }
+  },
+  {
+    "id": "po1",
+    "name": "Polo Shirt",
+    "aliases": ["áo polo", "áo thun có cổ", "polo nam lịch sự", "polo"],
+    "category": "top",
+    "fit": "regular",
+    "price_vnd": 240000,
+    "stock": {
+      "Navy":  {"S": 2, "M": 3, "L": 4, "XL": 3, "XXL": 2, "XXXL": 1},
+      "White": {"S": 2, "M": 3, "L": 2, "XL": 1, "XXL": 1, "XXXL": 0},
+      "Black": {"S": 1, "M": 2, "L": 3, "XL": 2, "XXL": 2, "XXXL": 2}
+    }
+  },
+  {
+    "id": "ct1",
+    "name": "Ribbed Croptop",
+    "aliases": ["áo croptop", "croptop nữ", "áo ngắn hở eo", "áo sexy"],
+    "category": "top",
+    "fit": "slim",
+    "price_vnd": 160000,
+    "stock": {
+      "White": {"S": 4, "M": 3, "L": 2, "XL": 0, "XXL": 0, "XXXL": 0},
+      "Black": {"S": 5, "M": 4, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0},
+      "Pink":  {"S": 3, "M": 2, "L": 1, "XL": 0, "XXL": 0, "XXXL": 0}
+    }
+  },
+  {
+    "id": "cm1",
+    "name": "Satin Camisole",
+    "aliases": ["áo hai dây lụa", "áo 2 dây nữ", "áo hai dây sexy", "camisole"],
+    "category": "top",
+    "fit": "slim",
+    "price_vnd": 150000,
+    "stock": {
+      "Champagne": {"S": 3, "M": 3, "L": 1, "XL": 0, "XXL": 0, "XXXL": 0},
+      "Black":     {"S": 4, "M": 4, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0},
+      "Red":       {"S": 2, "M": 2, "L": 0, "XL": 0, "XXL": 0, "XXXL": 0}
+    }
+  },
+  {
+    "id": "os1",
+    "name": "Off-shoulder Top",
+    "aliases": ["áo trễ vai", "áo hở vai nữ", "áo đi tiệc nữ", "off-shoulder"],
+    "category": "top",
+    "fit": "slim",
+    "price_vnd": 190000,
+    "stock": {
+      "White":    {"S": 3, "M": 4, "L": 2, "XL": 0, "XXL": 0, "XXXL": 0},
+      "Black":    {"S": 4, "M": 3, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0},
+      "Burgundy": {"S": 2, "M": 2, "L": 1, "XL": 0, "XXL": 0, "XXXL": 0}
+    }
+  },
+  {
+    "id": "bl1",
+    "name": "Silk Blouse",
+    "aliases": ["áo kiểu công sở", "áo blouse nữ", "áo nữ kín đáo lịch sự", "blouse"],
+    "category": "top",
+    "fit": "regular",
+    "price_vnd": 260000,
+    "stock": {
+      "Ivory":      {"S": 3, "M": 4, "L": 3, "XL": 2, "XXL": 0, "XXXL": 0},
+      "Pastel-blue":{"S": 2, "M": 3, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0},
+      "Black":      {"S": 2, "M": 3, "L": 3, "XL": 2, "XXL": 1, "XXXL": 0}
+    }
+  },
+  {
+    "id": "sw1",
+    "name": "Crewneck Sweater",
+    "aliases": ["áo sweater", "áo nỉ cổ tròn", "áo tay dài thoải mái", "sweater"],
+    "category": "top",
+    "fit": "oversize",
+    "price_vnd": 290000,
+    "stock": {
+      "Grey":  {"S": 3, "M": 4, "L": 4, "XL": 3, "XXL": 2, "XXXL": 1},
+      "Navy":  {"S": 2, "M": 3, "L": 3, "XL": 2, "XXL": 1, "XXXL": 1},
+      "Cream": {"S": 3, "M": 3, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0}
+    }
+  },
+  {
+    "id": "sk1",
+    "name": "Skirt",
+    "aliases": ["chân váy", "váy", "skirt"],
+    "category": "bottom",
+    "fit": "regular",
+    "price_vnd": 220000,
+    "stock": {
+      "White":         {"S": 0, "M": 1, "L": 1, "XL": 0, "XXL": 0, "XXXL": 0},
+      "Black":         {"S": 1, "M": 1, "L": 1, "XL": 2, "XXL": 1, "XXXL": 1},
+      "White-pattern": {"S": 0, "M": 0, "L": 1, "XL": 1, "XXL": 0, "XXXL": 1}
+    }
+  },
+  {
+    "id": "sk2",
+    "name": "Mini Pleated Skirt",
+    "aliases": ["chân váy ngắn", "váy ngắn xếp ly", "váy tennis", "mini skirt"],
+    "category": "bottom",
+    "fit": "slim",
+    "price_vnd": 210000,
+    "stock": {
+      "Black": {"S": 5, "M": 4, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0},
+      "Grey":  {"S": 3, "M": 3, "L": 2, "XL": 0, "XXL": 0, "XXXL": 0},
+      "White": {"S": 2, "M": 3, "L": 1, "XL": 0, "XXL": 0, "XXXL": 0}
+    }
+  },
+  {
+    "id": "sk3",
+    "name": "Long A-line Skirt",
+    "aliases": ["chân váy dài", "váy dài chữ A", "váy dài kín đáo", "midi skirt"],
+    "category": "bottom",
+    "fit": "regular",
+    "price_vnd": 260000,
+    "stock": {
+      "Beige": {"S": 3, "M": 4, "L": 3, "XL": 2, "XXL": 1, "XXXL": 0},
+      "Black": {"S": 4, "M": 4, "L": 3, "XL": 2, "XXL": 1, "XXXL": 0},
+      "Brown": {"S": 2, "M": 2, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0}
+    }
+  },
+  {
+    "id": "je1",
+    "name": "Jeans",
+    "aliases": ["quần jean", "quần bò", "jeans"],
+    "category": "bottom",
+    "fit": "slim",
+    "price_vnd": 250000,
+    "stock": {
+      "Blue":  {"S": 1, "M": 2, "L": 3, "XL": 0, "XXL": 0, "XXXL": 0},
+      "Black": {"S": 2, "M": 1, "L": 2, "XL": 0, "XXL": 1, "XXXL": 2},
+      "Grey":  {"S": 1, "M": 2, "L": 1, "XL": 1, "XXL": 0, "XXXL": 0}
+    }
+  },
+  {
+    "id": "ss1",
+    "name": "Shorts",
+    "aliases": ["quần short", "quần đùi", "quần ngố", "shorts"],
+    "category": "bottom",
+    "fit": "regular",
+    "price_vnd": 200000,
+    "stock": {
+      "Blue":  {"S": 1, "M": 2, "L": 0, "XL": 0, "XXL": 0, "XXXL": 0},
+      "Black": {"S": 2, "M": 1, "L": 2, "XL": 0, "XXL": 1, "XXXL": 0},
+      "Grey":  {"S": 1, "M": 2, "L": 2, "XL": 1, "XXL": 1, "XXXL": 0}
+    }
+  },
+  {
+    "id": "tr1",
+    "name": "Tailored Trousers",
+    "aliases": ["quần tây", "quần âu lịch sự", "quần đi học đi làm", "trousers"],
+    "category": "bottom",
+    "fit": "regular",
+    "price_vnd": 320000,
+    "stock": {
+      "Black":    {"S": 2, "M": 3, "L": 4, "XL": 3, "XXL": 2, "XXXL": 2},
+      "Charcoal": {"S": 1, "M": 2, "L": 3, "XL": 2, "XXL": 2, "XXXL": 1},
+      "Beige":    {"S": 2, "M": 2, "L": 2, "XL": 1, "XXL": 1, "XXXL": 0}
+    }
+  },
+  {
+    "id": "wp1",
+    "name": "Wide-leg Pants",
+    "aliases": ["quần ống rộng", "quần suông nữ", "quần culottes", "wide-leg pants"],
+    "category": "bottom",
+    "fit": "oversize",
+    "price_vnd": 280000,
+    "stock": {
+      "Black": {"S": 4, "M": 5, "L": 3, "XL": 2, "XXL": 1, "XXXL": 0},
+      "Cream": {"S": 3, "M": 4, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0},
+      "Brown": {"S": 2, "M": 3, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0}
+    }
+  },
+  {
+    "id": "ja1",
+    "name": "Jacket",
+    "aliases": ["áo khoác", "jacket"],
+    "category": "outerwear",
+    "fit": "oversize",
+    "price_vnd": 300000,
+    "stock": {
+      "Black": {"S": 3, "M": 2, "L": 3, "XL": 0, "XXL": 0, "XXXL": 0},
+      "Brown": {"S": 2, "M": 2, "L": 1, "XL": 0, "XXL": 1, "XXXL": 0},
+      "Grey":  {"S": 1, "M": 2, "L": 1, "XL": 1, "XXL": 0, "XXXL": 1}
+    }
+  },
+  {
+    "id": "hd1",
+    "name": "Zip Hoodie",
+    "aliases": ["áo hoodie", "áo khoác nỉ có mũ", "hoodie dây kéo", "hoodie"],
+    "category": "outerwear",
+    "fit": "oversize",
+    "price_vnd": 350000,
+    "stock": {
+      "Black": {"S": 3, "M": 4, "L": 4, "XL": 3, "XXL": 2, "XXXL": 2},
+      "Grey":  {"S": 2, "M": 4, "L": 3, "XL": 2, "XXL": 2, "XXXL": 1},
+      "Navy":  {"S": 2, "M": 3, "L": 2, "XL": 2, "XXL": 1, "XXXL": 0}
+    }
+  },
+  {
+    "id": "bz1",
+    "name": "Tailored Blazer",
+    "aliases": ["áo blazer", "áo vest lịch sự", "áo khoác công sở", "blazer"],
+    "category": "outerwear",
+    "fit": "regular",
+    "price_vnd": 480000,
+    "stock": {
+      "Black": {"S": 3, "M": 4, "L": 3, "XL": 2, "XXL": 1, "XXXL": 1},
+      "Beige": {"S": 3, "M": 3, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0},
+      "Grey":  {"S": 2, "M": 2, "L": 2, "XL": 1, "XXL": 1, "XXXL": 0}
+    }
+  },
+  {
+    "id": "cd1",
+    "name": "Knit Cardigan",
+    "aliases": ["áo cardigan len", "áo khoác len nữ", "cardigan kín đáo", "cardigan"],
+    "category": "outerwear",
+    "fit": "oversize",
+    "price_vnd": 310000,
+    "stock": {
+      "Cream": {"S": 4, "M": 4, "L": 3, "XL": 1, "XXL": 0, "XXXL": 0},
+      "Brown": {"S": 3, "M": 3, "L": 2, "XL": 1, "XXL": 0, "XXXL": 0},
+      "Black": {"S": 3, "M": 4, "L": 3, "XL": 2, "XXL": 1, "XXXL": 0}
+    }
+  }
 ]

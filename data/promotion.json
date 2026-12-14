@@ -1,0 +1,13 @@
+[
+  {
+    "code": "WELCOME15",
+    "title": "Ưu đãi đơn lớn - Giảm 15%",
+    "description": "Giảm 15% tổng giá trị đơn hàng áp dụng cho đơn từ 1.000.000đ trở lên.",
+    "discount_type": "percent",
+    "discount_value": 0.15,
+    "min_order_vnd": 1000000,
+    "min_items": 1,
+    "applicable_categories": ["top", "bottom", "outerwear"],
+    "is_active": true
+  }
+]

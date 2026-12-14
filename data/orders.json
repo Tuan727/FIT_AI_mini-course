@@ -126,5 +126,527 @@
         "total_price": 650000,
         "discount": 0.0,
         "final_price": 650000
+    },
+    {
+    "id": "53808",
+    "customer": {
+      "name": "Minh",
+      "phone": "01122334",
+      "address": "14 B2, C1"
+    },
+    "items": [
+      {
+        "product_id": "po1",
+        "variant": "Navy",
+        "size": "L",
+        "quantity": 1,
+        "unit_price_vnd": 240000
+      },
+      {
+        "product_id": "tr1",
+        "variant": "Black",
+        "size": "L",
+        "quantity": 1,
+        "unit_price_vnd": 320000
+      }
+    ],
+    "status": "shipping",
+    "timeline": [
+      {
+        "event": "order_placed",
+        "timestamp": "2026-12-12T08:30:00Z"
+      },
+      {
+        "event": "payment_confirmed",
+        "timestamp": "2026-12-12T08:35:00Z"
+      },
+      {
+        "event": "shipped",
+        "timestamp": "2026-12-13T10:00:00Z"
+      }
+    ],
+    "promo_code": null,
+    "total_vnd": 560000,
+    "discount_rate": 0.0,
+    "final_vnd": 560000,
+    "return_info": null
+  },
+  {
+    "id": "53809",
+    "customer": {
+      "name": "Trang",
+      "phone": "022334455",
+      "address": "08 D1, E4"
+    },
+    "items": [
+      {
+        "product_id": "bl1",
+        "variant": "Ivory",
+        "size": "M",
+        "quantity": 1,
+        "unit_price_vnd": 260000
+      },
+      {
+        "product_id": "wp1",
+        "variant": "Black",
+        "size": "M",
+        "quantity": 1,
+        "unit_price_vnd": 280000
+      },
+      {
+        "product_id": "bz1",
+        "variant": "Beige",
+        "size": "M",
+        "quantity": 1,
+        "unit_price_vnd": 480000
+      }
+    ],
+    "status": "completed",
+    "timeline": [
+      {
+        "event": "order_placed",
+        "timestamp": "2026-12-08T09:15:00Z"
+      },
+      {
+        "event": "payment_confirmed",
+        "timestamp": "2026-12-08T09:20:00Z"
+      },
+      {
+        "event": "shipped",
+        "timestamp": "2026-12-09T14:00:00Z"
+      },
+      {
+        "event": "delivered",
+        "timestamp": "2026-12-11T11:30:00Z"
+      }
+    ],
+    "promo_code": "WELCOME15",
+    "total_vnd": 1020000,
+    "discount_rate": 0.15,
+    "final_vnd": 867000,
+    "return_info": null
+  },
+  {
+    "id": "53810",
+    "customer": {
+      "name": "Vy",
+      "phone": "03344556",
+      "address": "52 F3, G2"
+    },
+    "items": [
+      {
+        "product_id": "ct1",
+        "variant": "Pink",
+        "size": "S",
+        "quantity": 1,
+        "unit_price_vnd": 160000
+      },
+      {
+        "product_id": "sk2",
+        "variant": "Black",
+        "size": "S",
+        "quantity": 1,
+        "unit_price_vnd": 210000
+      }
+    ],
+    "status": "completed",
+    "timeline": [
+      {
+        "event": "order_placed",
+        "timestamp": "2026-12-05T13:00:00Z"
+      },
+      {
+        "event": "payment_confirmed",
+        "timestamp": "2026-12-05T13:05:00Z"
+      },
+      {
+        "event": "shipped",
+        "timestamp": "2026-12-06T09:00:00Z"
+      },
+      {
+        "event": "delivered",
+        "timestamp": "2026-12-08T16:20:00Z"
+      },
+      {
+        "event": "return_requested",
+        "timestamp": "2026-12-10T10:15:00Z"
+      }
+    ],
+    "promo_code": null,
+    "total_vnd": 370000,
+    "discount_rate": 0.0,
+    "final_vnd": 370000,
+    "return_info": {
+      "status": "requested",
+      "reason_code": "size_exchange",
+      "reason_label": "Khách muốn đổi size khác",
+      "shipping_fee_payer": "customer",
+      "refund_type": "Hỗ trợ đổi size nếu kho còn hàng (khách thanh toán phí ship 2 chiều)",
+      "note": "Muốn đổi chân váy sk2 từ size S sang size M",
+      "requested_at": "2026-12-10T10:15:00Z"
     }
+  },
+  {
+    "id": "53811",
+    "customer": {
+      "name": "Khang",
+      "phone": "044556677",
+      "address": "19 H1, K2"
+    },
+    "items": [
+      {
+        "product_id": "ts2",
+        "variant": "Black",
+        "size": "XL",
+        "quantity": 2,
+        "unit_price_vnd": 220000
+      },
+      {
+        "product_id": "hd1",
+        "variant": "Grey",
+        "size": "XL",
+        "quantity": 1,
+        "unit_price_vnd": 350000
+      }
+    ],
+    "status": "pending",
+    "timeline": [
+      {
+        "event": "order_placed",
+        "timestamp": "2026-12-14T07:45:00Z"
+      },
+      {
+        "event": "payment_confirmed",
+        "timestamp": "2026-12-14T07:50:00Z"
+      }
+    ],
+    "promo_code": null,
+    "total_vnd": 790000,
+    "discount_rate": 0.0,
+    "final_vnd": 790000,
+    "return_info": null
+  },
+  {
+    "id": "53812",
+    "customer": {
+      "name": "Nhi",
+      "phone": "05566778",
+      "address": "33 A4, B1"
+    },
+    "items": [
+      {
+        "product_id": "os1",
+        "variant": "Burgundy",
+        "size": "M",
+        "quantity": 1,
+        "unit_price_vnd": 190000
+      },
+      {
+        "product_id": "cm1",
+        "variant": "Champagne",
+        "size": "M",
+        "quantity": 1,
+        "unit_price_vnd": 150000
+      },
+      {
+        "product_id": "sk2",
+        "variant": "Grey",
+        "size": "M",
+        "quantity": 1,
+        "unit_price_vnd": 210000
+      }
+    ],
+    "status": "completed",
+    "timeline": [
+      {
+        "event": "order_placed",
+        "timestamp": "2026-12-09T11:10:00Z"
+      },
+      {
+        "event": "payment_confirmed",
+        "timestamp": "2026-12-09T11:15:00Z"
+      },
+      {
+        "event": "shipped",
+        "timestamp": "2026-12-10T15:00:00Z"
+      },
+      {
+        "event": "delivered",
+        "timestamp": "2026-12-12T09:40:00Z"
+      }
+    ],
+    "promo_code": null,
+    "total_vnd": 550000,
+    "discount_rate": 0.0,
+    "final_vnd": 550000,
+    "return_info": null
+  },
+  {
+    "id": "53813",
+    "customer": {
+      "name": "Đạt",
+      "phone": "066778899",
+      "address": "05 C2, D5"
+    },
+    "items": [
+      {
+        "product_id": "sw1",
+        "variant": "Navy",
+        "size": "XXL",
+        "quantity": 2,
+        "unit_price_vnd": 290000
+      },
+      {
+        "product_id": "tr1",
+        "variant": "Charcoal",
+        "size": "XXL",
+        "quantity": 1,
+        "unit_price_vnd": 320000
+      },
+      {
+        "product_id": "ja1",
+        "variant": "Brown",
+        "size": "XXL",
+        "quantity": 1,
+        "unit_price_vnd": 300000
+      }
+    ],
+    "status": "completed",
+    "timeline": [
+      {
+        "event": "order_placed",
+        "timestamp": "2026-12-01T14:20:00Z"
+      },
+      {
+        "event": "payment_confirmed",
+        "timestamp": "2026-12-01T14:25:00Z"
+      },
+      {
+        "event": "shipped",
+        "timestamp": "2026-12-02T10:00:00Z"
+      },
+      {
+        "event": "delivered",
+        "timestamp": "2026-12-04T15:10:00Z"
+      },
+      {
+        "event": "return_requested",
+        "timestamp": "2026-12-05T09:00:00Z"
+      },
+      {
+        "event": "return_refunded",
+        "timestamp": "2026-12-08T17:00:00Z"
+      }
+    ],
+    "promo_code": "WELCOME15",
+    "total_vnd": 1200000,
+    "discount_rate": 0.15,
+    "final_vnd": 1020000,
+    "return_info": {
+      "status": "refunded",
+      "reason_code": "defective_item",
+      "reason_label": "Sản phẩm lỗi từ nhà sản xuất",
+      "shipping_fee_payer": "shop",
+      "refund_type": "Hoàn tiền 100% hoặc đổi mới miễn phí",
+      "note": "Áo khoác ja1 bị kẹt khóa kéo, đã hoàn tiền thành công",
+      "requested_at": "2026-12-05T09:00:00Z"
+    }
+  },
+  {
+    "id": "53814",
+    "customer": {
+      "name": "Thảo",
+      "phone": "07788990",
+      "address": "71 E2, F1"
+    },
+    "items": [
+      {
+        "product_id": "sk3",
+        "variant": "Beige",
+        "size": "S",
+        "quantity": 1,
+        "unit_price_vnd": 260000
+      },
+      {
+        "product_id": "cd1",
+        "variant": "Cream",
+        "size": "S",
+        "quantity": 1,
+        "unit_price_vnd": 310000
+      }
+    ],
+    "status": "shipping",
+    "timeline": [
+      {
+        "event": "order_placed",
+        "timestamp": "2026-12-11T16:00:00Z"
+      },
+      {
+        "event": "payment_confirmed",
+        "timestamp": "2026-12-11T16:05:00Z"
+      },
+      {
+        "event": "shipped",
+        "timestamp": "2026-12-12T13:30:00Z"
+      }
+    ],
+    "promo_code": null,
+    "total_vnd": 570000,
+    "discount_rate": 0.0,
+    "final_vnd": 570000,
+    "return_info": null
+  },
+  {
+    "id": "53815",
+    "customer": {
+      "name": "Phúc",
+      "phone": "088990011",
+      "address": "24 G4, H3"
+    },
+    "items": [
+      {
+        "product_id": "je1",
+        "variant": "Black",
+        "size": "XXXL",
+        "quantity": 1,
+        "unit_price_vnd": 250000
+      },
+      {
+        "product_id": "sh1",
+        "variant": "Black",
+        "size": "XXXL",
+        "quantity": 2,
+        "unit_price_vnd": 200000
+      }
+    ],
+    "status": "cancelled",
+    "timeline": [
+      {
+        "event": "order_placed",
+        "timestamp": "2026-12-10T18:00:00Z"
+      },
+      {
+        "event": "payment_confirmed",
+        "timestamp": "2026-12-10T18:05:00Z"
+      },
+      {
+        "event": "cancelled_by_customer",
+        "timestamp": "2026-12-10T19:10:00Z"
+      }
+    ],
+    "promo_code": null,
+    "total_vnd": 650000,
+    "discount_rate": 0.0,
+    "final_vnd": 650000,
+    "return_info": null
+  },
+  {
+    "id": "53816",
+    "customer": {
+      "name": "Lan",
+      "phone": "09900112",
+      "address": "60 K1, M2"
+    },
+    "items": [
+      {
+        "product_id": "bl1",
+        "variant": "Pastel-blue",
+        "size": "L",
+        "quantity": 1,
+        "unit_price_vnd": 260000
+      },
+      {
+        "product_id": "sk3",
+        "variant": "Black",
+        "size": "L",
+        "quantity": 1,
+        "unit_price_vnd": 260000
+      },
+      {
+        "product_id": "cd1",
+        "variant": "Brown",
+        "size": "L",
+        "quantity": 1,
+        "unit_price_vnd": 310000
+      },
+      {
+        "product_id": "wp1",
+        "variant": "Cream",
+        "size": "L",
+        "quantity": 1,
+        "unit_price_vnd": 280000
+      }
+    ],
+    "status": "completed",
+    "timeline": [
+      {
+        "event": "order_placed",
+        "timestamp": "2026-12-07T10:00:00Z"
+      },
+      {
+        "event": "payment_confirmed",
+        "timestamp": "2026-12-07T10:05:00Z"
+      },
+      {
+        "event": "shipped",
+        "timestamp": "2026-12-08T11:00:00Z"
+      },
+      {
+        "event": "delivered",
+        "timestamp": "2026-12-10T14:45:00Z"
+      }
+    ],
+    "promo_code": "WELCOME15",
+    "total_vnd": 1110000,
+    "discount_rate": 0.15,
+    "final_vnd": 943500,
+    "return_info": null
+  },
+  {
+    "id": "53817",
+    "customer": {
+      "name": "Tùng",
+      "phone": "012121212",
+      "address": "09 N3, P4"
+    },
+    "items": [
+      {
+        "product_id": "bz1",
+        "variant": "Black",
+        "size": "XL",
+        "quantity": 1,
+        "unit_price_vnd": 480000
+      },
+      {
+        "product_id": "tr1",
+        "variant": "Black",
+        "size": "XL",
+        "quantity": 1,
+        "unit_price_vnd": 320000
+      },
+      {
+        "product_id": "po1",
+        "variant": "White",
+        "size": "XL",
+        "quantity": 1,
+        "unit_price_vnd": 240000
+      }
+    ],
+    "status": "pending",
+    "timeline": [
+      {
+        "event": "order_placed",
+        "timestamp": "2026-12-14T11:20:00Z"
+      },
+      {
+        "event": "payment_confirmed",
+        "timestamp": "2026-12-14T11:25:00Z"
+      }
+    ],
+    "promo_code": "WELCOME15",
+    "total_vnd": 1040000,
+    "discount_rate": 0.15,
+    "final_vnd": 884000,
+    "return_info": null
+  }
 ]

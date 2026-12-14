@@ -1,0 +1,35 @@
+{
+  "return_window_days": 7,
+  "eligible_order_status": ["completed"],
+  "conditions": [
+    "Sản phẩm còn nguyên tem mác, chưa qua giặt tẩy, không bám mùi hoặc hư hỏng do người dùng.",
+    "Yêu cầu được gửi trong vòng 7 ngày kể từ thời điểm đơn hàng giao thành công (delivered).",
+    "Cung cấp hình ảnh hoặc video mở hộp nếu sản phẩm bị lỗi sản xuất hoặc giao sai mẫu/size."
+  ],
+  "reasons": {
+    "defective_item": {
+      "label": "Sản phẩm lỗi từ nhà sản xuất",
+      "shipping_fee_payer": "shop",
+      "refund_type": "Hoàn tiền 100% hoặc đổi mới miễn phí"
+    },
+    "wrong_item": {
+      "label": "Shop giao sai mẫu, màu hoặc size",
+      "shipping_fee_payer": "shop",
+      "refund_type": "Đổi đúng sản phẩm miễn phí hoặc hoàn tiền 100%"
+    },
+    "size_exchange": {
+      "label": "Khách muốn đổi size khác",
+      "shipping_fee_payer": "customer",
+      "refund_type": "Hỗ trợ đổi size nếu kho còn hàng (khách thanh toán phí ship 2 chiều)"
+    },
+    "change_of_mind": {
+      "label": "Khách đổi ý không còn nhu cầu",
+      "shipping_fee_payer": "customer",
+      "refund_type": "Hoàn tiền giá trị sản phẩm sau khi nhận lại hàng (không hoàn phí ship)"
+    }
+  },
+  "status_guidance": {
+    "pending": "Đơn hàng chưa giao, khách có thể yêu cầu hủy đơn thay vì hoàn hàng.",
+    "cancelled": "Đơn hàng đã bị hủy trước đó nên không áp dụng hoàn hàng."
+  }
+}
