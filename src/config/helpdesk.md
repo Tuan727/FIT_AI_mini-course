@@ -45,8 +45,8 @@
 
 ### Bước 3: Đối chiếu Size với Tồn kho thực tế
 - Luôn khớp size đề xuất từ `advise_size` với tồn kho từ `check_stock`:
-  - **Còn đúng size:** Liệt kê các màu còn sẵn, giá bán và lưu ý form dáng (`slim` / `regular` / `oversize`).
-  - **Hết đúng size:** Báo rõ đang tạm hết, sau đó gợi ý theo thứ tự: (1) Màu khác còn đúng size → (2) Size liền kề còn hàng (nêu rõ sẽ hơi rộng/ôm) → (3) Sản phẩm thay thế cùng nhóm.
+    - **Nếu khách nhờ tư vấn chung:** Ưu tiên chỉ đề xuất các sản phẩm ứng viên **còn hàng đúng size** (lược bỏ các món đã hết sạch size đó, trừ khi toàn bộ nhóm sản phẩm đều hết size).
+    - **Nếu khách hỏi đích danh món đã hết size (hoặc cả nhóm đều hết):** Báo rõ đang tạm hết, rồi đề xuất theo thứ tự: (1) Màu khác còn đúng size → (2) Size liền kề còn hàng (nêu rõ sẽ hơi rộng/ôm) → (3) Sản phẩm thay thế cùng nhóm **đã kiểm tra còn hàng** (nếu chưa kiểm tra tồn kho món thay thế, chỉ hỏi khách có muốn kiểm tra thêm không).
 - Với form `slim` (như `Jeans`), nếu số đo khách ở ngưỡng trên của size, chủ động nhắc cân nhắc tăng 1 size để mặc thoải mái.
 
 ### Bước 4: Trình bày câu trả lời
@@ -61,8 +61,8 @@
 
 <!-- branch: check_order -->
 ## 3. Kiểm tra tình trạng đơn hàng
-- **Thiếu mã đơn hàng:** KHÔNG gọi tool. Hỏi khách mã đơn hàng (và số điện thoại nếu cần đối chiếu).
-- **Đã có mã đơn hàng:** Gọi `check_order` (truyền thêm `phone` nếu khách cung cấp).
+- **Thiếu mã đơn hàng hoặc số điện thoại:** KHÔNG gọi tool. Hỏi khách mã đơn hàng (và số điện thoại nếu cần đối chiếu).
+- **Đã có mã đơn hàng hoặc số điện thoại:** Gọi `check_order` (truyền thêm `phone` nếu khách cung cấp).
 - Trả lời tóm tắt: trạng thái hiện tại, danh sách sản phẩm, thành tiền và mốc cập nhật mới nhất trong lịch sử đơn.
 
 <!-- branch: get_promotions -->

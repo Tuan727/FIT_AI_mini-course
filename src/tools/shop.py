@@ -129,42 +129,73 @@ def advise_size(
 
 
 # --- 3. Kiểm tra tình trạng đơn hàng ---
-def check_order(order_id: str, phone: str | None = None) -> str:
-    orders = _load_json(ORDERS_FILE)
-    products = {p["id"]: p["name"] for p in _load_json(STOCK_FILE)}
-
-    order = next((o for o in orders if o["id"] == order_id.strip()), None)
-    if not order:
-        return f"Không tìm thấy đơn hàng có mã '{order_id}'."
-
-    if phone and order["customer"]["phone"] != phone.strip():
-        return "Số điện thoại không khớp với thông tin đơn hàng."
-
+def _format_order(order: dict, products: dict[str, dict]) -> str:
     items_lines = []
-    for it in order["items"]:
-        p_name = products.get(it["product_id"], it["product_id"])
+    for it in order.get("items", []):
+        prod = products.get(it["product_id"], {})
+        p_name = prod.get("name", it["product_id"])
+        unit_price = (
+            it.get("unit_price_vnd")
+            or it.get("price_vnd")
+            or it.get("price")
+            or prod.get("price_vnd", 0)
+        )
         items_lines.append(
-            f"  + {p_name} ({it['variant']}, size {it['size']}) x{it['quantity']} - {it['unit_price_vnd']:,}đ"
+            f"  + {p_name} ({it.get('variant', '?')}, size {it.get('size', '?')}) "
+            f"x{it.get('quantity', 1)} - {unit_price:,}đ"
         )
 
     timeline_lines = [
         f"  + {ev['timestamp']}: {ev['event']}" for ev in order.get("timeline", [])
     ]
-
     ret_text = (
         json.dumps(order["return_info"], ensure_ascii=False)
         if order.get("return_info")
         else "Chưa có"
     )
+    customer = order.get("customer", {})
+    total_vnd = order.get("total_vnd", 0)
+    discount_rate = order.get("discount_rate", 0)
+    final_vnd = order.get("final_vnd", total_vnd)
 
     return (
-        f"Đơn hàng #{order['id']} | Trạng thái: {order['status']}\n"
-        f"Khách hàng: {order['customer']['name']} - SĐT: {order['customer']['phone']} - Đ/c: {order['customer']['address']}\n"
+        f"Đơn hàng #{order['id']} | Trạng thái: {order.get('status', 'Không rõ')}\n"
+        f"Khách hàng: {customer.get('name', '?')} - SĐT: {customer.get('phone', '?')} - Đ/c: {customer.get('address', '?')}\n"
         f"Sản phẩm:\n" + "\n".join(items_lines) + "\n"
-        f"Tổng tiền: {order['total_vnd']:,}đ | Giảm giá: {int(order['discount_rate'] * 100)}% ({order['promo_code'] or 'Không'}) | Thành tiền: {order['final_vnd']:,}đ\n"
+        f"Tổng tiền: {total_vnd:,}đ | Giảm giá: {int(discount_rate * 100)}% ({order.get('promo_code') or 'Không'}) | Thành tiền: {final_vnd:,}đ\n"
         f"Lịch sử đơn:\n" + "\n".join(timeline_lines) + "\n"
         f"Yêu cầu hoàn hàng: {ret_text}"
     )
+
+
+def check_order(order_id: str | None = None, phone: str | None = None) -> str:
+    oid = order_id.strip() if order_id else None
+    ph = phone.strip() if phone else None
+
+    if not oid and not ph:
+        return "Vui lòng cung cấp ít nhất mã đơn hàng (order_id) hoặc số điện thoại (phone) để tra cứu."
+
+    orders = _load_json(ORDERS_FILE)
+    products = {p["id"]: p for p in _load_json(STOCK_FILE)}
+
+    # Trường hợp 1: Có mã đơn -> tìm chính xác (và đối chiếu SĐT nếu có)
+    if oid:
+        order = next((o for o in orders if o["id"] == oid), None)
+        if not order:
+            return f"Không tìm thấy đơn hàng có mã '{oid}'."
+        if ph and order["customer"]["phone"] != ph:
+            return "Số điện thoại không khớp với thông tin đơn hàng."
+        return _format_order(order, products)
+
+    # Trường hợp 2: Chỉ có SĐT -> trả về tất cả đơn thuộc SĐT đó
+    matched = [o for o in orders if o["customer"]["phone"] == ph]
+    if not matched:
+        return f"Không tìm thấy đơn hàng nào gắn với số điện thoại '{ph}'."
+    if len(matched) == 1:
+        return _format_order(matched[0], products)
+
+    header = f"Tìm thấy {len(matched)} đơn hàng cho SĐT {ph}:\n\n"
+    return header + "\n\n---\n\n".join(_format_order(o, products) for o in matched)
 
 
 # --- 4. Giới thiệu chương trình khuyến mãi ---
@@ -306,7 +337,7 @@ SHOP_SCHEMA = [
         "type": "function",
         "function": {
             "name": "check_order",
-            "description": "Tra cứu trạng thái, chi tiết sản phẩm và lịch sử giao hàng của một đơn hàng.",
+            "description": "Tra cứu trạng thái, chi tiết sản phẩm và lịch sử giao hàng của một đơn hàng. Cần ít nhất order_id hoặc phone.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -319,7 +350,7 @@ SHOP_SCHEMA = [
                         "description": "Số điện thoại khách đặt hàng để đối chiếu (nếu khách cung cấp).",
                     },
                 },
-                "required": ["order_id"],
+                "required": []
             },
         },
     },
