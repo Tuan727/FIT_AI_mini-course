@@ -1,4 +1,4 @@
-# AI Agentic Engineering mini-course | Lab cá nhân
+# AI Agentic Engineering mini-course | Lab cá nhân - 25120149 - Nguyễn Minh Tuấn
 
 ## Topic: Helpdesk Agent cho doanh nghiệp
 
