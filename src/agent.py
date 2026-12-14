@@ -4,6 +4,7 @@ import time
 from typing import Any
 from openai import APITimeoutError, OpenAI
 from src.schemas import IntentClassification
+from src.policy import get_policy_prompt
 
 from src.config import (
     API_BASE_URL,
@@ -101,6 +102,7 @@ class Agent:
         ephemeral_msgs: list[dict[str, Any]] = []
 
         intent_result: IntentClassification | None = None
+        routing_hint: str | None = None
         if classify:
             intent_result = self.classify_intent(user_input, tracer=tracer)
             turn_tokens += tracer.total_tokens
@@ -109,6 +111,12 @@ class Agent:
                 "classify_intent",
                 {"user_input": user_input},
                 intent_result.model_dump_json(),
+            )
+            extracted = intent_result.model_dump(exclude_none=True)
+            routing_hint = (
+                f"[Gợi ý định tuyến nội bộ (tham khảo, vẫn xử lý đủ nếu khách hỏi nhiều ý): "
+                f"{json.dumps(extracted, ensure_ascii=False)}. "
+                f"Nếu có đủ thông tin cần tra cứu, hãy gọi tool tương ứng ngay.]"
             )
         for step in range(1, MAX_TOOL_ITERATIONS + 1):
             remaining = MAX_TURN_SECONDS - (time.monotonic() - start_time)
@@ -119,14 +127,22 @@ class Agent:
                     status="timeout",
                 )
 
-            msgs = self._build_msgs()
+            active_intent = intent_result.intent if intent_result else None
+            # Chỉ tiêm routing_hint ở step 1 (trước khi gọi tool) để tiết kiệm token các step sau
+            msgs = (
+                self._build_msgs(
+                    intent=active_intent,
+                    routing_hint=routing_hint if step == 1 else None,
+                )
+                + ephemeral_msgs
+            )
 
             # 2. Bọc span cho mỗi lần gọi LLM
             try:
                 with tracer.span(
                     name=f"llm_step_{step}",
                     kind="llm",
-                    input_data={"msg_count": len(msgs)},
+                    input_data={"msg_count": len(msgs), "branch": active_intent},
                 ) as sp:
                     res = self.client.chat.completions.create(
                         model=MODEL_NAME,
@@ -329,4 +345,29 @@ class Agent:
             return False, "Vi phạm quyền hạn: không được xác nhận đã hủy đơn hoặc chuyển khoản trực tiếp."
 
         return True, "ok"
+
+    def _build_msgs(
+        self,
+        intent: str | None = None,
+        routing_hint: str | None = None,
+    ) -> list[dict[str, Any]]:
+        state_data = self.memory.get_state(self.session_id)
+        summary = state_data["summary"]
+
+        # Phần tĩnh ở trên, phần nhánh động + tóm tắt ở dưới -> tối ưu prefix caching
+        sys_prompt = get_policy_prompt(intent)
+        if summary:
+            sys_prompt += f"\n\n[Tóm tắt ngữ cảnh trước đó]:\n{summary}"
+
+        history = self.memory.get_history(self.session_id, limit=MAX_HISTORY)
+        while history and history[0]["role"] == "tool":
+            history.pop(0)
+
+        # Chỉ tiêm gợi ý định tuyến vào bản sao tin nhắn user cuối (chỉ dùng cho bước gọi tool đầu)
+        if routing_hint and history and history[-1]["role"] == "user":
+            last = dict(history[-1])
+            last["content"] = f"{last.get('content', '')}\n\n{routing_hint}"
+            history = [*history[:-1], last]
+
+        return [{"role": "system", "content": sys_prompt}, *history]
     
