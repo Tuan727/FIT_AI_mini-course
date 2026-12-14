@@ -6,7 +6,7 @@ from src.config import DATA_DIR
 STOCK_FILE = DATA_DIR / "stock.json"
 ORDERS_FILE = DATA_DIR / "orders.json"
 SIZE_FILE = DATA_DIR / "size_chart.json"
-PROMO_FILE = DATA_DIR / "promotions.json"
+PROMO_FILE = DATA_DIR / "promotion.json"
 POLICY_FILE = DATA_DIR / "return_policy.json"
 
 
