@@ -94,6 +94,7 @@ class Agent:
         start_time = time.monotonic()
         turn_tokens = 0
         turn_cost_usd = 0.0
+        seen_calls: set[tuple[str, str]] = set()
 
         for _ in range(MAX_TOOL_ITERATIONS):
             # 1. Kiểm tra giới hạn thời gian trước khi gọi LLM
@@ -149,6 +150,15 @@ class Agent:
                     tool_args = json.loads(tc.function.arguments or "{}")
                 except json.JSONDecodeError:
                     tool_args = {}
+
+                # Bộ phát hiện lặp: kiểm tra cặp (tool_name, args chuẩn hóa)
+                call_sig = (tool_name, json.dumps(tool_args, sort_keys=True, ensure_ascii=False))
+                if call_sig in seen_calls:
+                    return self._finish_with_fallback(
+                        "Mình phát hiện hệ thống đang lặp lại thao tác tra cứu giống nhau nên tạm dừng. "
+                        "Bạn cung cấp thêm thông tin cụ thể hơn giúp mình nhé!"
+                    )
+                seen_calls.add(call_sig)
 
                 result = run_tool(tool_name, tool_args)
                 self.memory.log_tool(self.session_id, tool_name, tool_args, result)
