@@ -66,6 +66,7 @@ dependencies = [
     { name = "ddgs" },
     { name = "dotenv" },
     { name = "openai" },
+    { name = "pydantic" },
     { name = "python-dotenv" },
 ]
 
@@ -74,6 +75,7 @@ requires-dist = [
     { name = "ddgs", specifier = ">=9.16.1" },
     { name = "dotenv", specifier = ">=0.9.9" },
     { name = "openai", specifier = ">=3.68.0" },
+    { name = "pydantic", specifier = ">=2.14.4" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
 ]
 
