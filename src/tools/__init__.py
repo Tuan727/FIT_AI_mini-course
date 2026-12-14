@@ -1,12 +1,12 @@
 from typing import Any
-from src.tools.file_system import FS_SCHEMA, FS_HANDLERS
+from .shop import SHOP_HANDLERS, SHOP_SCHEMA
 
 TOOLS_SCHEMA = [
-    *FS_SCHEMA,
+    *SHOP_SCHEMA,
 ]
 
 TOOL_HANDLERS = {
-    **FS_HANDLERS,
+    **SHOP_HANDLERS,
 }
 
 
