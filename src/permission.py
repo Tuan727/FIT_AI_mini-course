@@ -1,8 +1,14 @@
 from pathlib import Path
 from src.config import WORKSPACE_DIR
 
-# Các file/thư mục nhạy cảm mặc định không cho agent chạm tới
+# Chặn cả đọc lẫn ghi
 BLOCKED_NAMES = {".env", ".git", ".venv", "__pycache__"}
+
+# Chỉ cho phép đọc, cấm ghi đè (tính tương đối từ WORKSPACE_DIR)
+READ_ONLY_PATHS = {
+    (WORKSPACE_DIR / "src" / "permission.py").resolve(),
+    (WORKSPACE_DIR / "src" / "config.py").resolve(),
+}
 
 
 class PermissionManager:
@@ -11,11 +17,9 @@ class PermissionManager:
         self.allowed_dirs = [d.resolve() for d in dirs]
 
     def add_dir(self, dir_path: str | Path) -> None:
-        """Mở rộng thêm thư mục được phép truy cập."""
         self.allowed_dirs.append(Path(dir_path).resolve())
 
-    def check_path(self, path_str: str) -> Path:
-        """Trả về Path hợp lệ nếu được phép truy cập, ngược lại ném PermissionError."""
+    def check_path(self, path_str: str, mode: str = "read") -> Path:
         raw_path = Path(path_str)
         target_path = (
             raw_path.resolve()
@@ -23,16 +27,19 @@ class PermissionManager:
             else (self.allowed_dirs[0] / raw_path).resolve()
         )
 
-        # 1. Chặn file/thư mục nhạy cảm
+        # 1. Chặn tuyệt đối tài nguyên nhạy cảm
         if any(part in BLOCKED_NAMES for part in target_path.parts):
             raise PermissionError(f"Bị chặn truy cập tài nguyên nhạy cảm: '{path_str}'")
 
-        # 2. Kiểm tra có nằm trong danh sách thư mục được phép không
+        # 2. Chặn ngoài phạm vi thư mục cho phép
         if not any(target_path.is_relative_to(base) for base in self.allowed_dirs):
             raise PermissionError(f"Ngoài phạm vi cho phép: '{path_str}'")
+
+        # 3. Chặn ghi vào các file lõi
+        if mode == "write" and target_path in READ_ONLY_PATHS:
+            raise PermissionError(f"Không được phép ghi vào file hệ thống: '{path_str}'")
 
         return target_path
 
 
-# Instance mặc định dùng chung cho toàn dự án (mặc định chỉ trong root)
 perm_manager = PermissionManager()

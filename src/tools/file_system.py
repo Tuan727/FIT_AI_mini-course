@@ -15,7 +15,7 @@ def read_file(file_path: str) -> str:
 
 def write_file(file_path: str, content: str) -> str:
     try:
-        target = perm_manager.check_path(file_path)
+        target = perm_manager.check_path(file_path, mode="write")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
         return f"Đã ghi '{file_path}' ({len(content)} ký tự)."
