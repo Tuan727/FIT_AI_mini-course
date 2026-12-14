@@ -1,13 +1,16 @@
 from pathlib import Path
-from src.config import WORKSPACE_DIR
+from src.config import DATA_DIR, WORKSPACE_DIR
 
-# Chặn cả đọc lẫn ghi
 BLOCKED_NAMES = {".env", ".git", ".venv", "__pycache__"}
 
-# Chỉ cho phép đọc, cấm ghi đè (tính tương đối từ WORKSPACE_DIR)
 READ_ONLY_PATHS = {
     (WORKSPACE_DIR / "src" / "permission.py").resolve(),
-    (WORKSPACE_DIR / "src" / "config.py").resolve(),
+    (WORKSPACE_DIR / "src" / "config" / "__init__.py").resolve(),
+    (WORKSPACE_DIR / "src" / "config" / "helpdesk.md").resolve(),
+    (DATA_DIR / "stock.json").resolve(),
+    (DATA_DIR / "size_chart.json").resolve(),
+    (DATA_DIR / "promotions.json").resolve(),
+    (DATA_DIR / "return_policy.json").resolve(),
 }
 
 
