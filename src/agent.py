@@ -1,8 +1,9 @@
 import json
+import threading
 import time
 from typing import Any
 from openai import APITimeoutError, OpenAI
-import threading
+from src.schemas import IntentClassification
 
 from src.config import (
     API_BASE_URL,
@@ -19,6 +20,7 @@ from src.config import (
 )
 from src.memory import MAX_HISTORY, MemoryManager
 from src.tools import TOOLS_SCHEMA, run_tool
+from src.tracing import Tracer
 
 
 class Agent:
@@ -32,7 +34,6 @@ class Agent:
         self.memory = MemoryManager()
 
     def _build_msgs(self) -> list[dict[str, Any]]:
-        """Ghép system prompt, summary (nếu có) và lịch sử gần nhất."""
         state_data = self.memory.get_state(self.session_id)
         summary = state_data["summary"]
 
@@ -41,15 +42,12 @@ class Agent:
             sys_prompt += f"\n\n[Tóm tắt ngữ cảnh trước đó]:\n{summary}"
 
         history = self.memory.get_history(self.session_id, limit=MAX_HISTORY)
-
-        # Tránh lỗi API nếu tin đầu tiên sau khi cắt bị mồ côi role='tool'
         while history and history[0]["role"] == "tool":
             history.pop(0)
 
         return [{"role": "system", "content": sys_prompt}, *history]
 
     def _compact_history(self, keep_last: int = 10) -> None:
-        """Tóm tắt lịch sử khi vượt MAX_HISTORY rồi cắt bớt tin cũ."""
         if self.memory.count_history(self.session_id) <= MAX_HISTORY:
             return
 
@@ -83,51 +81,79 @@ class Agent:
         except Exception:
             pass
 
-    def _finish_with_fallback(self, fallback_msg: str) -> str:
-        """Lưu câu fallback để giữ chuỗi message hợp lệ khi ngắt vòng lặp sớm."""
+    def _finish_with_fallback(
+        self, tracer: Tracer, fallback_msg: str, status: str
+    ) -> str:
+        """Lưu câu fallback và chốt trace với đúng trạng thái lỗi/ngắt."""
         self.memory.add_msg(self.session_id, role="assistant", content=fallback_msg)
+        tracer.finish(fallback_msg, status=status)
         return fallback_msg
 
     def chat(self, user_input: str) -> str:
         self.memory.add_msg(self.session_id, role="user", content=user_input)
 
+        # 1. Khởi tạo trace cho lượt chat này
+        tracer = Tracer(self.session_id, user_input)
         start_time = time.monotonic()
         turn_tokens = 0
         turn_cost_usd = 0.0
         seen_calls: set[tuple[str, str]] = set()
 
-        for _ in range(MAX_TOOL_ITERATIONS):
-            # 1. Kiểm tra giới hạn thời gian trước khi gọi LLM
+        for step in range(1, MAX_TOOL_ITERATIONS + 1):
             remaining = MAX_TURN_SECONDS - (time.monotonic() - start_time)
             if remaining <= 0:
                 return self._finish_with_fallback(
-                    "Xin lỗi bạn, hệ thống xử lý hơi lâu nên mình tạm dừng để tránh bạn phải chờ. Bạn nhắn lại giúp mình nhé!"
+                    tracer,
+                    "Xin lỗi bạn, hệ thống xử lý hơi lâu nên mình tạm dừng để tránh bạn phải chờ. Bạn nhắn lại giúp mình nhé!",
+                    status="timeout",
                 )
 
             msgs = self._build_msgs()
+
+            # 2. Bọc span cho mỗi lần gọi LLM
             try:
-                res = self.client.chat.completions.create(
-                    model=MODEL_NAME,
-                    messages=msgs,
-                    tools=TOOLS_SCHEMA,
-                    max_tokens=800,
-                    timeout=min(API_TIMEOUT_SECONDS, remaining),
-                )
+                with tracer.span(
+                    name=f"llm_step_{step}",
+                    kind="llm",
+                    input_data={"msg_count": len(msgs)},
+                ) as sp:
+                    res = self.client.chat.completions.create(
+                        model=MODEL_NAME,
+                        messages=msgs,
+                        tools=TOOLS_SCHEMA,
+                        max_tokens=800,
+                        timeout=min(API_TIMEOUT_SECONDS, remaining),
+                    )
+                    if res.usage:
+                        prompt_tk = res.usage.prompt_tokens or 0
+                        comp_tk = res.usage.completion_tokens or 0
+                        step_tokens = res.usage.total_tokens or (prompt_tk + comp_tk)
+                        sp["tokens"] = step_tokens
+                        turn_tokens += step_tokens
+                        turn_cost_usd += (
+                            prompt_tk * PRICE_INPUT_PER_1M
+                            + comp_tk * PRICE_OUTPUT_PER_1M
+                        ) / 1_000_000
+
+                    msg = res.choices[0].message
+                    sp["output"] = {
+                        "has_tool_calls": bool(msg.tool_calls),
+                        "tool_names": [tc.function.name for tc in (msg.tool_calls or [])],
+                        "content_preview": (msg.content or "")[:120],
+                    }
             except APITimeoutError:
                 return self._finish_with_fallback(
-                    "Xin lỗi bạn, kết nối tới hệ thống hiện bị chậm quá thời gian cho phép. Bạn thử gửi lại sau ít phút nhé!"
+                    tracer,
+                    "Xin lỗi bạn, kết nối tới hệ thống hiện bị chậm quá thời gian cho phép. Bạn thử gửi lại sau ít phút nhé!",
+                    status="timeout",
+                )
+            except Exception as e:
+                return self._finish_with_fallback(
+                    tracer,
+                    f"Xin lỗi bạn, hệ thống đang gặp sự cố tạm thời ({type(e).__name__}). Bạn thử lại sau nhé!",
+                    status="error",
                 )
 
-            # 2. Cộng dồn token & chi phí của lượt hiện tại
-            if res.usage:
-                prompt_tk = res.usage.prompt_tokens or 0
-                comp_tk = res.usage.completion_tokens or 0
-                turn_tokens += res.usage.total_tokens or (prompt_tk + comp_tk)
-                turn_cost_usd += (
-                    prompt_tk * PRICE_INPUT_PER_1M + comp_tk * PRICE_OUTPUT_PER_1M
-                ) / 1_000_000
-
-            msg = res.choices[0].message
             tool_calls_data = (
                 [tc.model_dump() for tc in msg.tool_calls] if msg.tool_calls else None
             )
@@ -138,12 +164,14 @@ class Agent:
                 tool_calls=tool_calls_data,
             )
 
-            # 3. Điều kiện dừng tự nhiên: không gọi thêm tool
+            # 3. Kết thúc bình thường -> chốt trace status="ok"
             if not msg.tool_calls:
+                reply = msg.content or ""
+                tracer.finish(reply, status="ok")
                 threading.Thread(target=self._compact_history, daemon=True).start()
-                return msg.content or ""
+                return reply
 
-            # 4. Thực thi tool (chỉ ghi log vào memory)
+            # 4. Bọc span cho từng tool được gọi
             for tc in msg.tool_calls:
                 tool_name = tc.function.name
                 try:
@@ -151,18 +179,31 @@ class Agent:
                 except json.JSONDecodeError:
                     tool_args = {}
 
-                # Bộ phát hiện lặp: kiểm tra cặp (tool_name, args chuẩn hóa)
-                call_sig = (tool_name, json.dumps(tool_args, sort_keys=True, ensure_ascii=False))
+                # Bộ phát hiện lặp
+                call_sig = (
+                    tool_name,
+                    json.dumps(tool_args, sort_keys=True, ensure_ascii=False),
+                )
                 if call_sig in seen_calls:
                     return self._finish_with_fallback(
-                        "Mình phát hiện hệ thống đang lặp lại thao tác tra cứu giống nhau nên tạm dừng. "
-                        "Bạn cung cấp thêm thông tin cụ thể hơn giúp mình nhé!"
+                        tracer,
+                        "Mình phát hiện hệ thống đang lặp lại thao tác tra cứu giống nhau nên tạm dừng. Bạn cung cấp thêm thông tin cụ thể hơn giúp mình nhé!",
+                        status="loop_detected",
                     )
                 seen_calls.add(call_sig)
 
-                result = run_tool(tool_name, tool_args)
-                self.memory.log_tool(self.session_id, tool_name, tool_args, result)
+                with tracer.span(
+                    name=f"tool:{tool_name}",
+                    kind="tool",
+                    input_data=tool_args,
+                ) as sp:
+                    result = run_tool(tool_name, tool_args)
+                    sp["output"] = result
+                    if result.startswith("Error"):
+                        sp["status"] = "error"
+                        sp["error"] = result
 
+                self.memory.log_tool(self.session_id, tool_name, tool_args, result)
                 self.memory.add_msg(
                     self.session_id,
                     role="tool",
@@ -170,15 +211,67 @@ class Agent:
                     tool_call_id=tc.id,
                 )
 
-            # 5. Kiểm tra giới hạn ngân sách (token / chi phí) sau khi chạy tool
             if turn_tokens >= MAX_TURN_TOKENS or (
                 MAX_TURN_COST_USD > 0 and turn_cost_usd >= MAX_TURN_COST_USD
             ):
                 return self._finish_with_fallback(
-                    "Yêu cầu này cần nhiều bước tra cứu vượt mức cho phép trong một lượt. Bạn tách nhỏ câu hỏi giúp mình để mình hỗ trợ chính xác hơn nhé!"
+                    tracer,
+                    "Yêu cầu này cần nhiều bước tra cứu vượt mức cho phép trong một lượt. Bạn tách nhỏ câu hỏi giúp mình để mình hỗ trợ chính xác hơn nhé!",
+                    status="budget_exceeded",
                 )
 
-        # 6. Chạm trần số vòng gọi tool
         return self._finish_with_fallback(
-            "Xin lỗi bạn, mình chưa thể hoàn tất tra cứu sau nhiều bước thử. Bạn cung cấp thêm thông tin cụ thể hơn giúp mình nhé!"
+            tracer,
+            "Xin lỗi bạn, mình chưa thể hoàn tất tra cứu sau nhiều bước thử. Bạn cung cấp thêm thông tin cụ thể hơn giúp mình nhé!",
+            status="max_iterations",
         )
+
+    def classify_intent(self, user_input: str, tracer: Tracer | None = None) -> IntentClassification:
+        schema_str = json.dumps(
+            IntentClassification.model_json_schema(), ensure_ascii=False
+        )
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "Phân loại ý định khách hàng UShop và trích xuất order_id, phone (nếu có). "
+                    f"Chỉ trả về JSON hợp lệ khớp đúng schema sau:\n{schema_str}"
+                ),
+            },
+            {"role": "user", "content": user_input},
+        ]
+
+        def _call() -> tuple[IntentClassification, int]:
+            res = self.client.chat.completions.create(
+                model=MODEL_NAME,
+                messages=messages,
+                max_tokens=200,
+                timeout=API_TIMEOUT_SECONDS,
+            )
+            tokens = res.usage.total_tokens if res.usage else 0
+            raw = (res.choices[0].message.content or "{}").strip()
+            raw = (
+                raw.removeprefix("```json")
+                .removeprefix("```")
+                .removesuffix("```")
+                .strip()
+            )
+            try:
+                parsed = IntentClassification.model_validate_json(raw)
+            except Exception:
+                parsed = IntentClassification(intent="other")
+            return parsed, tokens
+
+        if tracer is None:
+            parsed, _ = _call()
+            return parsed
+
+        with tracer.span(
+            name="classify_intent",
+            kind="llm",
+            input_data={"user_input": user_input},
+        ) as sp:
+            parsed, tokens = _call()
+            sp["tokens"] = tokens
+            sp["output"] = parsed.model_dump()
+            return parsed

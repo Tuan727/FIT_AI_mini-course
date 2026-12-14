@@ -53,6 +53,38 @@ class MemoryManager:
                 )
                 """
             )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS traces (
+                    trace_id TEXT PRIMARY KEY,
+                    session_id TEXT NOT NULL,
+                    user_input TEXT,
+                    final_output TEXT,
+                    status TEXT DEFAULT 'running',
+                    total_tokens INTEGER DEFAULT 0,
+                    duration_ms REAL DEFAULT 0,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS spans (
+                    span_id TEXT PRIMARY KEY,
+                    trace_id TEXT NOT NULL,
+                    parent_span_id TEXT,
+                    name TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    input_json TEXT,
+                    output_json TEXT,
+                    tokens INTEGER DEFAULT 0,
+                    duration_ms REAL DEFAULT 0,
+                    status TEXT DEFAULT 'ok',
+                    error TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
 
     # --- State & Summary ---
     def get_state(self, session_id: str) -> dict[str, Any]:
