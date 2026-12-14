@@ -1,0 +1,130 @@
+[
+    {
+        "id": "53805",
+        "customer" : {
+            "name": "An",
+            "phone": "019837425",
+            "address": "27 A1, C3"
+        },
+        "items": [
+            {
+                "product_id": "ts1",
+                "variant": "White",
+                "size": "M",
+                "quantity": 2
+            },
+            {
+                "product_id": "sh1",
+                "variant": "Black",
+                "size": "L",
+                "quantity": 1
+            }
+        ],
+        "status": "Pending",
+        "timeline" : [
+            {
+                "event": "Order Placed",
+                "timestamp": "2024-06-01T10:00:00Z"
+            },
+            {
+                "event": "Payment Confirmed",
+                "timestamp": "2024-06-01T10:05:00Z"
+            }
+        ],
+        "total_price": 500000,
+        "discount": 0.0,
+        "final_price": 500000
+    },
+
+    {
+        "id": "53806",
+        "customer" : {
+            "name": "Linh",
+            "phone": "088258912",
+            "address": "28 A1, C3"
+        },
+        "items": [
+            {
+                "product_id": "ts2",
+                "variant": "Black",
+                "size": "S",
+                "quantity": 2
+            },
+            {
+                "product_id": "sk1",
+                "variant": "White-pattern",
+                "size": "S",
+                "quantity": 2
+            },
+            {
+                "product_id": "ja1",
+                "variant": "Brown",
+                "size": "M",
+                "quantity": 1
+            }
+
+        ],
+        "status": "Completed",
+        "timeline" : [
+            {
+                "event": "Order Placed",
+                "timestamp": "2024-06-01T10:00:00Z"
+            },
+            {
+                "event": "Payment Confirmed",
+                "timestamp": "2024-06-01T10:05:00Z"
+            },
+            {
+                "event": "Order given to delivery",
+                "timestamp": "2024-06-02T15:30:00Z"
+            },
+            {
+                "event": "Order delivered",
+                "timestamp": "2024-06-03T12:00:00Z"
+            }
+        ],
+        "total_price": 1040000,
+        "discount": 0.15,
+        "final_price": 884000
+    },
+    {
+        "id": "53807",
+        "customer" : {
+            "name": "Huy",
+            "phone": "097654321",
+            "address": "29 A1, C3"
+        },
+        "items": [
+            {
+                "product_id": "je1",
+                "variant": "Blue",
+                "size": "L",
+                "quantity": 1
+            },
+            {
+                "product_id": "ss1",
+                "variant": "Grey",
+                "size": "M",
+                "quantity": 2
+            }
+        ],
+        "status": "Cancelled by customer",
+        "timeline" : [
+            {
+                "event": "Order Placed",
+                "timestamp": "2024-06-01T10:00:00Z"
+            },
+            {
+                "event": "Payment Confirmed",
+                "timestamp": "2024-06-01T10:05:00Z"
+            },
+            {
+                "event": "Order Cancelled by customer",
+                "timestamp": "2024-06-01T11:00:00Z"
+            }
+        ],
+        "total_price": 650000,
+        "discount": 0.0,
+        "final_price": 650000
+    }
+]
